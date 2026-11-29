@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.3.2 — 2026-11-29
 
 ### Fixes
 
-- **Item models:** added FBX exports alongside the original GLB ground models for the voltage tester and solar cell to avoid the misleading "no such mesh" startup warnings.
+- **Startup warnings:** the voltage tester and the solar cell no longer raise misleading "no such mesh" warnings when the game starts.
 - **Mains charging after the shutoff:** in a world started several months after the apocalypse, inverters kept drawing from the public grid although the power was already cut. They now follow the same shutoff date as the game.
 
 ## 2.3.1 — 2026-11-27
