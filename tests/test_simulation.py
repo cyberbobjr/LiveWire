@@ -208,7 +208,8 @@ def scenario_grid_charging():
         INV.gridSite = true
         function getSandboxOptions() return {
             getOptionByName = function() return nil end,
-            getElecShutModifier = function() return 1 end } end
+            getElecShutModifier = function() return 1 end,
+            getTimeSinceApo = function() return 1 end } end
     """)
     rec = []
     run(lua, 12, record=rec)
@@ -223,6 +224,27 @@ def scenario_grid_charging():
     lua.execute("getSandboxOptions = function() return nil end")
 
 
+def scenario_grid_charging_months_after():
+    """World started months after the apocalypse: vanilla counts 30 days per month
+    already elapsed (GameTime.getWorldAgeDaysSinceBegin), so the grid is off sooner."""
+    lua = make()
+    lua.execute("NPANELS = 0; NBATS = 2; DEMAND = 150; BREAKER = false")
+    lua.execute(SETUP)
+    lua.execute("""
+        INV.gridSite = true
+        function getSandboxOptions() return {
+            getOptionByName = function() return nil end,
+            getElecShutModifier = function() return 14 end,
+            getTimeSinceApo = function() return 4 end } end
+    """)
+    check(lua.eval("LiveWire.Sim.gridShutHour()") == (14 - 90) * 24, "3 months elapsed: shutoff hour is in the past")
+    rec = []
+    run(lua, 4, record=rec)
+    check(rec[-1][1] < rec[0][1], "grid already off on day 1: the batteries drain")
+    check(lua.eval("LiveWire.Sim.snapshot(GRID).gridW") == 0, "grid already off on day 1: the LCD shows 0 W")
+    lua.execute("getSandboxOptions = function() return nil end")
+
+
 def scenario_grid_charging_off():
     """Option off, or an inverter outside a building: no grid power."""
     for setup in ("SandboxVars = { LiveWire = { GridCharging = false } }; INV.gridSite = true",
@@ -233,7 +255,8 @@ def scenario_grid_charging_off():
         lua.execute(setup + """
             function getSandboxOptions() return {
                 getOptionByName = function() return nil end,
-                getElecShutModifier = function() return 30 end } end
+                getElecShutModifier = function() return 30 end,
+                getTimeSinceApo = function() return 1 end } end
         """)
         rec = []
         run(lua, 4, record=rec)
@@ -733,6 +756,7 @@ def main():
     scenario_base()
     scenario_no_battery()
     scenario_grid_charging()
+    scenario_grid_charging_months_after()
     scenario_grid_charging_off()
     scenario_overload(False)
     scenario_overload(True)

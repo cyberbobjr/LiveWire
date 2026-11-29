@@ -50,12 +50,16 @@ local function solarMean(t0, h, w)
     return (a + b) / h
 end
 
--- World hour after which the public grid is off (vanilla doesPowerGridExist,
--- SandboxOptions.java:1230: world age in days <= ElecShutModifier).
+-- World hour (GameTime.getWorldAgeHours) after which the public grid is off. Vanilla
+-- doesPowerGridExist (SandboxOptions.java:1228) tests getWorldAgeDaysSinceBegin() <=
+-- ElecShutModifier, and that age counts 30 days per month already elapsed at the start
+-- (GameTime.java:821, TimeSinceApo): the same days are taken off here. Negative when the
+-- world starts after the shutoff.
 function Sim.gridShutHour()
     local opts = getSandboxOptions and getSandboxOptions()
     if not opts then return -1 end
-    return opts:getElecShutModifier() * 24
+    local elapsedDays = (opts:getTimeSinceApo() - 1) * 30
+    return (opts:getElecShutModifier() - elapsedDays) * 24
 end
 
 local function chance(probability)

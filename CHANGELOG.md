@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- **Mains charging after the shutoff:** in a world started several months after the apocalypse, inverters kept drawing from the public grid although the power was already cut. They now follow the same shutoff date as the game.
+
 ## 2.3.1 — 2026-11-27
 
 ### Fixes
