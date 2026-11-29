@@ -264,7 +264,7 @@ lua/client/LiveWire/LW_Dashboard.lua       fenetre du tableau de bord
 lua/client/LiveWire/LW_Hum.lua             ronronnement local de l'onduleur (FridgeHumA, D-8)
 lua/shared/Translate/EN/*.json, FR/*.json  textes (generes par tools/translations_src.py)
 scripts/LiveWire_items.txt, LiveWire_recipes.txt, LiveWire_models.txt
-models_X/LiveWire/*.glb, textures/LiveWire/*.png   formes geometriques (tools/make_placeholder_models.py)
+models_X/LiveWire/*.{glb,fbx}, textures/LiveWire/*.png   formes geometriques (tools/make_placeholder_models.py)
 sandbox-options.txt
 ```
 
@@ -626,7 +626,7 @@ Chaque étape se termine par un protocole en **solo**, puis en **MP dédié** : 
 1. **L'ancre** (R-1) : courant chez le 2e client, rechargement des chunks, purge, rafraîchissement des lumières.
 2. **Le ronronnement** `FridgeHumA` (R-5), qui dépend peut-être du paramètre FMOD `Generator` réglé d'habitude par le moteur.
 3. **Le disjoncteur mural** : variantes de sprite et rendu contre le mur.
-4. **Les modèles `.glb`** : échelle 1,0 et orientation.
+4. **Les modèles `.fbx`** : dimensions et orientation au sol (échelle du script 0,01, compensant le facteur 100 des nœuds FBX).
 5. **L'icône et la recette** de la batterie stationnaire (`mode:destroy` sur des objets à charge).
 6. **Le générateur de secours** : démarrage et arrêt par `setActivated`, double décompte possible du carburant au rechargement de la zone (NM-32).
 7. **L'ordinateur** : variantes de sprite tournées (`_73` à `_75` supposées), courant sur sa case, délestage des lumières.

@@ -7,7 +7,7 @@ module LiveWire
 
     /* Inventory items. Placed equipment are tiles of batman_livewire_01: see
        LiveWire_moveables.txt. Placeholder 3D ground models (geometric shapes)
-       for the items below, in .glb files under media/models_X/LiveWire. */
+       for the items below, in .glb and .fbx files under media/models_X/LiveWire. */
 
     item VoltageTester
     {

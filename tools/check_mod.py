@@ -305,8 +305,9 @@ def check_models():
     for name, body in models.items():
         mesh = re.search(r"mesh = ([\w/]+)", body).group(1)
         tex = re.search(r"texture = ([\w/]+)", body).group(1)
-        if not os.path.exists(os.path.join(MEDIA, "models_X", mesh + ".glb")):
-            fail("model %s: mesh file %s.glb missing" % (name, mesh))
+        for extension in (".glb", ".fbx"):
+            if not os.path.exists(os.path.join(MEDIA, "models_X", mesh + extension)):
+                fail("model %s: mesh file %s%s missing" % (name, mesh, extension))
         if not os.path.exists(os.path.join(MEDIA, "textures", tex + ".png")):
             fail("model %s: texture %s.png missing" % (name, tex))
 

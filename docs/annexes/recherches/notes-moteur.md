@@ -207,7 +207,8 @@ ils ne valident pas automatiquement l'ensemble des mécanismes décrits ici.
   - Les trois formats passent par Assimp. Il n'existe aucun chemin pour `.obj` ni `.gltf`.
   - Texture d'un modèle : `media/textures/<texture>.png`.
   - Sans champ `texture`, c'est le nom du maillage qui sert (`java/zombie/scripting/objects/ModelScript.java:186-187`).
-- Conséquence : des formes simples générées en glTF binaire (`.glb`) suffisent comme modèles provisoires. Live Wire les produit avec `tools/make_placeholder_models.py`. Leur échelle en jeu reste à vérifier.
+- Complément 42.22, 2026-11-26, confirmé statiquement : `ModelScript.checkMesh` (`java/zombie/scripting/objects/ModelScript.java:297-305`) ne vérifie que `.fbx`, `.x` et `.txt`, alors que `FileTask_AbstractLoadModel.java:98-101` accepte aussi `.glb`. Un GLB présent peut donc produire un faux avertissement `no such mesh`.
+- Conséquence : LiveWire conserve les deux formes provisoires en GLB et en FBX, régénérées par Blender avec `tools/make_placeholder_models.py` (source modifiable `source/items/placeholder_models.blend`). Le FBX est choisi en priorité ; ses nœuds portent un facteur 100 compensé par `scale = 0.01` dans le script. Dimensions et orientation au sol restent à confirmer en jeu.
 
 ## 22. Noms d'objets, recettes et `OnCreate` en 42.21
 - Build : 42.21.0 — Date : 2026-10-17 — Statut : confirmé statiquement

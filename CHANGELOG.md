@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- **Item models:** added FBX exports alongside the original GLB ground models for the voltage tester and solar cell to avoid the misleading "no such mesh" startup warnings.
 - **Mains charging after the shutoff:** in a world started several months after the apocalypse, inverters kept drawing from the public grid although the power was already cut. They now follow the same shutoff date as the game.
 
 ## 2.3.1 — 2026-11-27
@@ -39,7 +40,7 @@
 ### Improvements
 
 - **Project Viewpoint:** the "LiveWire - Viewpoint models" add-on now uses the resource pack format of Project Viewpoint 0.1.7: Viewpoint finds it by itself and lists one **LiveWire** pack, LiveWire Extended models included, to switch on in its settings. If you used the old pack, switch the new LiveWire pack on once. Models are unchanged.
-
+
 ### Fixes
 
 - **Consumers view and loaded machines:** a machine of another mod that draws its load over itself (for example an Artel freeze dryer with meat inside) now shows its consumer colour from every side, not only from behind.
