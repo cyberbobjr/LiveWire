@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.3.3 — 2026-11-30
+
+Thanks to StilesWang for reporting this on the Workshop page!
+
+### Improvements
+
+- **LiveWire Extended, installing a breaker:** a message now reminds you right away that a new breaker controls no appliance until you wire one to it.
+- **LiveWire Extended, removing a breaker:** a message now tells how many appliances lost their power and that they must be wired to another breaker.
+- **LiveWire Extended, linking a board without a breaker:** a message now warns that nothing in the building gets power until you install breakers and wire the appliances to them.
+
+### Fixes
+
+- **LiveWire Extended, unlinking a breaker board:** "Unlink the breaker board" lost every breaker of the board and the wire of the appliances wired to them, and a house board was then prewired again from scratch when linked. The breakers, twilight switches and wire now come back to your inventory, with a message telling how many.
+- **LiveWire Extended, house breaker boards:** removing every prewired breaker of a house board by hand, then unlinking and linking the board again, prewired the house a second time and wiped your own setup. A house whose prewired breakers were taken out is no longer prewired again.
+
 ## 2.3.2 — 2026-11-29
 
 ### Fixes

@@ -4,6 +4,8 @@ if isClient() then return end
 --   onLink(record, dev, key)  after the record is stored (a terminal adds its zone)
 --   onForget(record, key)     after the record is dropped (areas, breakers...)
 --   onPickedUp(record, character)  picked up by a player (a board gives its breakers back)
+--   onUnlinked(record, character)  unlinked by a player, after onForget (the same for a board)
+--   onLinked(record, character)    linked by a player, after every onLink (a board without a breaker warns)
 -- A record also keeps the inverter square (ix, iy, iz) and the wire spent (wires).
 -- The linked object carries a copy of its link in its own ModData (SL.MARK_KEY), so
 -- that a link newer than the saved global ModData can be rebuilt (LWX_Recovery).
@@ -88,6 +90,7 @@ function SL.link(character, obj, invObj)
     SL.markObject(obj, record)
     transmit()
     LiveWire.notify(character, kind.linkedNote, {})
+    if kind.onLinked then kind.onLinked(record, character) end
     X.log(kind.name .. " " .. key .. " linked to " .. tostring(dev.id) .. " with " .. wires .. " wires")
     return true
 end
@@ -133,6 +136,9 @@ function SL.unlink(character, obj)
     if not record or not SL.forget(kind, L.key(sq:getX(), sq:getY(), sq:getZ())) then return false end
     LiveWire.notify(character, kind.unlinkedNote, {})
     LiveWire.API.returnWires(character, wires)
+    -- a kind may give back what was fitted on the object (a board: its breakers); here and
+    -- not in a wrapper of its own, because the unlink action of every kind calls SL.unlink
+    if kind.onUnlinked then kind.onUnlinked(record, character) end
     return true
 end
 

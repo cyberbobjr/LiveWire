@@ -1961,6 +1961,200 @@ function DONE.adopt()
     return S.phase == "end"
 end
 
+-- ---------------------------------------------------------------- report (player report 2026-11-30)
+-- A map house with a floor, its board linked to an inverter (prewired 20 A / 30 A breakers),
+-- grid off, "Realistic 1993". The room lights are moved to 15 A breakers the player installs:
+-- ground floor by removing the prewired breakers, upper floor by unwiring from them. Then the
+-- lights are switched on, the loads measured, the board unlinked and linked again. Authority
+-- functions are called directly (no timed action, no menu); every state is logged.
+local function reportSwitches(def)
+    local out, seen = {}, {}
+    for _, sq in ipairs(roomSquares(def)) do
+        local objs = sq:getObjects()
+        for i = 0, objs:size() - 1 do
+            local o = objs:get(i)
+            if instanceof(o, "IsoLightSwitch") and not o:getCanBeModified() then
+                local key = X.Adapters.identity(o)
+                if key and not seen[key] then
+                    seen[key] = true
+                    out[#out + 1] = { key = key, sw = o, z = sq:getZ() }
+                end
+            end
+        end
+    end
+    table.sort(out, function(a, b) return a.key < b.key end)
+    return out
+end
+
+local function reportState(label, list)
+    for _, r in ipairs(list) do
+        local sw = r.sw
+        local p = X.Points.point(r.key)
+        local slot = p and X.Points.slotOf(p)
+        info(label, r.key .. " on=" .. tostring(sw:isActivated()) .. " blocked=" .. tostring(X.Points.blocked(sw))
+            .. " saved=" .. tostring(LiveWire.Appliances.saved(sw) ~= nil)
+            .. " power=" .. tostring(sw:getSquare():haveElectricity())
+            .. " wired=" .. (p and ("module " .. tostring(p.pos) .. (slot and (" " .. slot.amps .. "A") or " NO SLOT")) or "no"))
+    end
+end
+
+local function reportSlots(label, r)
+    if not r then info(label, "no record"); return end
+    info(label, #r.slots .. " breakers")
+    for _, s in ipairs(r.slots or {}) do
+        info(label, "module " .. s.pos .. " " .. s.amps .. "A prewired=" .. tostring(s.prewired == true)
+            .. " off=" .. tostring(s.off) .. " tripped=" .. tostring(s.tripped) .. " load=" .. tostring(s.load)
+            .. " points=" .. table.concat(X.Breakers.pointList(s), " | "))
+    end
+end
+
+local function reportCount(t) return S.player:getInventory():getCountTypeRecurse(t) end
+local function reportInventory(label)
+    info(label, "15A=" .. reportCount("LiveWire.Breaker15") .. " 20A=" .. reportCount("LiveWire.Breaker20")
+        .. " 30A=" .. reportCount("LiveWire.Breaker30") .. " wire=" .. reportCount("Base.ElectricWire"))
+end
+
+function START.report()
+    getSandboxOptions():getOptionByName("LiveWireExtended.HouseBoardPercent"):setValue(100)
+    getSandboxOptions():getOptionByName("ElecShutModifier"):setValue(0)
+    getSandboxOptions():getOptionByName("LiveWire.ConsumptionProfile"):setValue(2)
+    SandboxVars.LiveWire.ConsumptionProfile = 2
+    local orig = LiveWire.notify
+    LiveWire.notify = function(p, key, args, bad)
+        info("note", tostring(key) .. " " .. tostring(args and args[1] or ""))
+        return orig(p, key, args, bad)
+    end
+    local def = findHouse()
+    if not def then rec(false, "house within 600 squares"); return end
+    local p = S.player
+    p:setX(def:getX() - 4); p:setY(def:getY() + math.floor(def:getH() / 2))
+    p:setLastX(p:getX()); p:setLastY(p:getY())
+    S.house, S.phase, S.at = def, "travel", getTimestampMs()
+end
+
+function DONE.report()
+    if S.phase == nil or S.phase == "end" then return true end
+    local now = getTimestampMs()
+    local p = S.player
+    if S.phase == "travel" then
+        if not loaded(S.house, 24) and now - S.at < 60000 then return false end
+        if now - S.at < 3000 then return false end
+        local board = houseBoard(S.house)
+        rec(board ~= nil, "the house got a board when it loaded", X.Buildings.key(S.house))
+        if not board then S.phase = "end"; return true end
+        local bsq = board:getSquare()
+        info("house board", board:getSprite():getName() .. " at " .. bsq:getX() .. "," .. bsq:getY() .. "," .. bsq:getZ())
+        local asq = freeGround(bsq:getX(), bsq:getY() - 6) or freeGround(bsq:getX() - 6, bsq:getY())
+        local inv, invObj
+        if asq then inv, invObj = place(asq, 12) end
+        if not inv then rec(false, "inverter placed near the board"); S.phase = "end"; return true end
+        S.inv, S.invObj, S.board, S.bsq = inv, invObj, board, bsq
+        holdPower(inv)
+        p:getInventory():AddItems("Base.ElectricWire", 300)
+        if reportCount("LiveWire.VoltageTester") == 0 then p:getInventory():AddItem("LiveWire.VoltageTester") end
+        p:getInventory():AddItem("Base.Screwdriver")
+        rec(X.Panels.link(p, board, invObj), "house board linked")
+        local r = X.Panel.recordAt(bsq)
+        rec(r ~= nil and r.prewired == true, "prewired")
+        reportSlots("prewired", r)
+        S.rooms = reportSwitches(S.house)
+        info("room switches of the house", #S.rooms)
+        for _, room in ipairs(S.rooms) do
+            room.sw:setActive(true, false, true)
+            LiveWire.API.applyCircuits(room.sw)
+        end
+        S.phase, S.at = "baseline", now
+        return false
+    end
+    if now - S.at < 4000 then return false end
+    local r = X.Panel.recordAt(S.bsq)
+    if S.phase == "baseline" then
+        reportState("baseline (prewired, switched on)", S.rooms)
+        -- ground floor: remove the prewired breakers of the room lights; upper floor: unwire
+        local removed = {}
+        for _, room in ipairs(S.rooms) do
+            local pt = X.Points.point(room.key)
+            if pt and room.z == 0 and not removed[pt.pos] then
+                removed[pt.pos] = true
+                rec(X.Panels.removeBreaker(p, S.board, pt.pos), "prewired breaker removed", "module " .. pt.pos)
+            elseif pt and room.z ~= 0 then
+                rec(X.Points.disconnect(p, room.sw), "room unwired from its prewired breaker", room.key)
+            end
+        end
+        reportInventory("after removing")
+        p:getInventory():AddItems("LiveWire.Breaker15", 2)
+        local before = {}
+        for _, s in ipairs(r.slots) do before[s.pos] = true end
+        rec(X.Panels.installBreaker(p, S.board, "LiveWire.Breaker15"), "15 A breaker installed (ground floor lights)")
+        local second = X.Panels.installBreaker(p, S.board, "LiveWire.Breaker15")
+        info("second 15 A breaker installed (upper floor lights)", tostring(second))
+        local mine = {}
+        for _, s in ipairs(r.slots) do
+            if not before[s.pos] then mine[#mine + 1] = s.pos end
+        end
+        S.mine = mine
+        info("my 15 A modules", table.concat(mine, ","))
+        for _, room in ipairs(S.rooms) do
+            local pos = (room.z ~= 0 and mine[2]) or mine[1]
+            if not X.Points.point(room.key) then
+                local ok = X.Points.connect(p, room.sw, S.board, pos)
+                info("wire " .. room.key .. " to module " .. tostring(pos), tostring(ok))
+            else
+                info("still wired elsewhere", room.key)
+            end
+        end
+        reportSlots("after rewiring", r)
+        S.phase, S.at = "rewired", now
+        return false
+    end
+    if S.phase == "rewired" then
+        reportState("4 s after rewiring", S.rooms)
+        for _, room in ipairs(S.rooms) do
+            if not room.sw:isActivated() then room.sw:toggle() end
+        end
+        S.phase, S.at = "toggled", now
+        return false
+    end
+    if S.phase == "toggled" then
+        reportState("4 s after switching on by hand", S.rooms)
+        LiveWire.Demand.invalidate(S.inv.id)
+        S.phase, S.at = "measure", now
+        return false
+    end
+    if S.phase == "measure" then
+        local dev = LiveWire.Registry.device(S.inv.id)
+        LiveWire.Demand.measure(dev, true)
+        local n, w = 0, 0
+        LiveWire.API.eachBilled(S.inv.id, function(o, watts) n = n + 1; w = w + watts end)
+        info("billed by the inverter", n .. " appliances, " .. w .. " W")
+        X.Protection.check()
+        reportSlots("loads", r)
+        reportInventory("before unlinking")
+        rec(X.Panels.unlink(p, S.board), "board unlinked")
+        reportInventory("after unlinking")
+        local drained = X.Data.table().drainedHouses
+        info("house drained", tostring(drained and drained[X.Buildings.key(S.house)]))
+        rec(X.Panels.link(p, S.board, S.invObj), "board linked again")
+        reportSlots("after linking again", X.Panel.recordAt(S.bsq))
+        S.phase, S.at = "relinked", now
+        return false
+    end
+    if S.phase == "relinked" then
+        reportState("4 s after linking again", S.rooms)
+        for _, room in ipairs(S.rooms) do
+            if not room.sw:isActivated() then room.sw:toggle() end
+        end
+        S.phase, S.at = "retoggled", now
+        return false
+    end
+    if S.phase == "retoggled" then
+        reportState("after linking again, switched on by hand", S.rooms)
+        rec(getLuaDebuggerErrorCount() == S.errors, "no Lua error", getLuaDebuggerErrorCount() - S.errors)
+        S.phase = "end"
+    end
+    return true
+end
+
 function H.start(ctx)
     S.player, S.case, S.ctx = getPlayer(), ctx.params.case or "building", ctx
     S.errors = getLuaDebuggerErrorCount()

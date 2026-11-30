@@ -41,10 +41,18 @@ function PS.link(character, obj, invObj)
     return X.Linked.link(character, obj, invObj)
 end
 
+-- A prewired breaker of a house board went to a player: its house is drained, its board is
+-- never prewired again (LWX_HousesServer), so that linking it again cannot make breakers out
+-- of nothing.
+local function drain(record)
+    if not record.house then return end
+    local t = X.Data.table()
+    t.drainedHouses = t.drainedHouses or {}
+    t.drainedHouses[record.house] = true
+end
+
 -- Every breaker and twilight switch of the board comes back when the board leaves its
--- link (unlinked or picked up), the prewired breakers of a house board too. Their house is
--- then drained: its board is never prewired again (LWX_HousesServer), so that unlinking
--- and linking again cannot make breakers out of nothing.
+-- link (unlinked or picked up), the prewired breakers of a house board too (drain).
 function PS.giveBack(record, character)
     if not character then return end
     local n, drained = 0, false
@@ -54,23 +62,23 @@ function PS.giveBack(record, character)
         if slot.prewired then drained = true end
         if slot.twilight then LiveWire.API.giveItem(character, X.Breakers.TWILIGHT_ITEM) end
     end
-    if drained and record.house then
-        local t = X.Data.table()
-        t.drainedHouses = t.drainedHouses or {}
-        t.drainedHouses[record.house] = true
-    end
+    if drained then drain(record) end
     if n > 0 then LiveWire.notify(character, "IGUI_LWX_BreakersBack", { tostring(n) }) end
     -- the wire of the appliances wired to its breakers (LWX_PointsServer, onForget)
     LiveWire.API.returnWires(character, record.pointWires)
 end
 P.kind.onPickedUp = PS.giveBack
+P.kind.onUnlinked = PS.giveBack
+
+-- A board linked without a breaker (a crafted one, or a house board whose breakers were taken
+-- out): its site is served, so nothing there has current until breakers are installed (D-37).
+P.kind.onLinked = function(record, character)
+    if #(record.slots or {}) == 0 then LiveWire.notify(character, "IGUI_LWX_BoardEmpty", {}, true) end
+end
 
 function PS.unlink(character, obj)
     if not P.isPanel(obj) then return false end
-    local record = P.recordAt(obj:getSquare())
-    if not X.Linked.unlink(character, obj) then return false end
-    if record then PS.giveBack(record, character) end
-    return true
+    return X.Linked.unlink(character, obj)
 end
 
 local function transmit()
@@ -98,6 +106,8 @@ function PS.installBreaker(character, obj, fullType, at)
     table.insert(slots, at, slot)
     transmit()
     LiveWire.notify(character, "IGUI_LWX_BreakerInstalled", { tostring(t.amps), tostring(t.volts) })
+    -- a new breaker controls nothing yet: say so now, not only when its lever is pulled
+    LiveWire.notify(character, "IGUI_LWX_BreakerNoPoints", { tostring(pos) })
     X.log("breaker " .. fullType .. " installed at module " .. pos .. " of board " .. record.x .. "," .. record.y .. "," .. record.z)
     return true
 end
@@ -113,10 +123,17 @@ function PS.removeBreaker(character, obj, pos)
         return false
     end
     table.remove(record.slots, i)
+    if slot.prewired then drain(record) end
+    local unwired = X.Breakers.pointCount(slot)  -- before its points are dropped
     if PS.onBreakerRemoved then PS.onBreakerRemoved(record, slot, character) end
     LiveWire.API.giveItem(character, slot.type)
     transmit()
-    LiveWire.notify(character, "IGUI_LWX_BreakerRemoved", {})
+    if unwired > 0 then
+        -- in a served site, an appliance wired to no breaker has no current (D-37)
+        LiveWire.notify(character, "IGUI_LWX_BreakerRemovedPoints", { tostring(unwired) }, true)
+    else
+        LiveWire.notify(character, "IGUI_LWX_BreakerRemoved", {})
+    end
     X.log("breaker removed from module " .. slot.pos .. " of board " .. record.x .. "," .. record.y .. "," .. record.z)
     return true
 end
