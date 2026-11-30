@@ -51,24 +51,50 @@ local function drain(record)
     t.drainedHouses[record.house] = true
 end
 
--- Every breaker and twilight switch of the board comes back when the board leaves its
--- link (unlinked or picked up), the prewired breakers of a house board too (drain).
-function PS.giveBack(record, character)
-    if not character then return end
+-- Every breaker and twilight switch of the board, handed out one by one through give(fullType),
+-- the prewired breakers of a house board too (drain). Returns the number of breakers.
+local function handOut(record, give)
     local n, drained = 0, false
     for _, slot in ipairs(record.slots or {}) do
-        LiveWire.API.giveItem(character, slot.type)
+        give(slot.type)
         n = n + 1
         if slot.prewired then drained = true end
-        if slot.twilight then LiveWire.API.giveItem(character, X.Breakers.TWILIGHT_ITEM) end
+        if slot.twilight then give(X.Breakers.TWILIGHT_ITEM) end
     end
     if drained then drain(record) end
+    return n
+end
+
+-- They come back to the player when the board leaves its link (unlinked or picked up).
+function PS.giveBack(record, character)
+    if not character then return end
+    local n = handOut(record, function(fullType) LiveWire.API.giveItem(character, fullType) end)
     if n > 0 then LiveWire.notify(character, "IGUI_LWX_BreakersBack", { tostring(n) }) end
     -- the wire of the appliances wired to its breakers (LWX_PointsServer, onForget)
     LiveWire.API.returnWires(character, record.pointWires)
 end
 P.kind.onPickedUp = PS.giveBack
 P.kind.onUnlinked = PS.giveBack
+
+-- The inverter of the board is gone (picked up, moved, destroyed, coupled): no player unlinked
+-- the board, so its breakers, twilight switches and wire (its link and its wired appliances)
+-- are left on the floor under it, and the players nearby are told.
+function PS.leaveOnFloor(record)
+    local sq = getCell():getGridSquare(record.x, record.y, record.z)
+    if not sq then return end
+    local function drop(fullType)
+        sq:AddWorldInventoryItem(fullType, ZombRandFloat(0.2, 0.8), ZombRandFloat(0.2, 0.8), 0)
+    end
+    local n = handOut(record, drop)
+    local wires = X.Linked.wires(record) + (tonumber(record.pointWires) or 0)
+    for _ = 1, wires do drop(X.WIRE) end
+    if n > 0 or wires > 0 then
+        LiveWire.notifyNear(record.x, record.y, record.z, 20, "IGUI_LWX_BoardOrphaned", { tostring(n), tostring(wires) }, true)
+    end
+    X.log("board " .. record.x .. "," .. record.y .. "," .. record.z .. " lost its inverter: " .. n
+        .. " breakers and " .. wires .. " wires left on the floor")
+end
+P.kind.onOrphaned = PS.leaveOnFloor
 
 -- A board linked without a breaker (a crafted one, or a house board whose breakers were taken
 -- out): its site is served, so nothing there has current until breakers are installed (D-37).

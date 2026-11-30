@@ -16,6 +16,7 @@
     "IGUI_LWX_PanelLinked": "分電盤を接続しました。ブレーカーを取り付けて機器を配線してください。",
     "IGUI_LWX_PanelUnlinked": "分電盤を切断しました。",
     "IGUI_LWX_BoardEmpty": "この分電盤にはブレーカーがありません。ブレーカーを取り付けて家電を配線するまで、建物内に電気は来ません。",
+    "IGUI_LWX_BoardOrphaned": "分電盤がインバーターを失いました。ブレーカー %1 個と電線 %2 本が分電盤の下の床に落ちました。",
     "IGUI_LWX_BreakerInstalled": "ブレーカーを取り付けました: %1 A、%2 V。",
     "IGUI_LWX_BreakerRemoved": "ブレーカーを外しました。",
     "IGUI_LWX_BreakerRemovedPoints": "ブレーカーを外しました。電気が来なくなった家電：%1。別のブレーカーに配線してください。",

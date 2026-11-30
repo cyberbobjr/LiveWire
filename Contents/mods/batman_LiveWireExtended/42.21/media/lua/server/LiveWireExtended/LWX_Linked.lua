@@ -6,6 +6,9 @@ if isClient() then return end
 --   onPickedUp(record, character)  picked up by a player (a board gives its breakers back)
 --   onUnlinked(record, character)  unlinked by a player, after onForget (the same for a board)
 --   onLinked(record, character)    linked by a player, after every onLink (a board without a breaker warns)
+--   onOrphaned(record)             forgotten because its inverter is gone, after onForget: no player
+--                                  did it (a board leaves its breakers on the floor). A kind with this
+--                                  hook is only forgotten once its own square is loaded.
 -- A record also keeps the inverter square (ix, iy, iz) and the wire spent (wires).
 -- The linked object carries a copy of its link in its own ModData (SL.MARK_KEY), so
 -- that a link newer than the saved global ModData can be rebuilt (LWX_Recovery).
@@ -191,14 +194,19 @@ function SL.prune()
         for key, r in pairs(L.records(kind)) do
             local dev = Inv.get(r.inv)
             if dev and not r.ix then r.ix, r.iy, r.iz = dev.x, dev.y, dev.z end
+            local sq = getCell():getGridSquare(r.x, r.y, r.z)
             if inverterGone(r) then
-                stale[#stale + 1] = key
-            else
-                local sq = getCell():getGridSquare(r.x, r.y, r.z)
-                if sq and not L.objectOn(kind, sq) then stale[#stale + 1] = key end
+                -- what the object holds can only be left on a loaded square: wait for it
+                if sq or not kind.onOrphaned then stale[#stale + 1] = { key = key, orphan = r } end
+            elseif sq and not L.objectOn(kind, sq) then
+                stale[#stale + 1] = { key = key }
             end
         end
-        for i = 1, #stale do SL.forget(kind, stale[i]) end
+        for i = 1, #stale do
+            local s = stale[i]
+            SL.forget(kind, s.key)
+            if s.orphan and kind.onOrphaned then kind.onOrphaned(s.orphan) end
+        end
         if #stale > 0 then any = true end
     end
     return any

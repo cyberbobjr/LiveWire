@@ -16,6 +16,7 @@
     "IGUI_LWX_PanelLinked": "配电箱已连接。安装断路器以给电器接线。",
     "IGUI_LWX_PanelUnlinked": "配电箱已断开。",
     "IGUI_LWX_BoardEmpty": "此配电箱没有断路器：在安装断路器并将电器接到断路器之前，建筑内的一切都没有电。",
+    "IGUI_LWX_BoardOrphaned": "配电箱失去了逆变器：%1 个断路器和 %2 根电线掉在了配电箱下方的地上。",
     "IGUI_LWX_BreakerInstalled": "断路器已安装：%1 A, %2 V.",
     "IGUI_LWX_BreakerRemoved": "断路器已拆下。",
     "IGUI_LWX_BreakerRemovedPoints": "断路器已拆下。现在断电的电器：%1。请将它们接到另一个断路器。",

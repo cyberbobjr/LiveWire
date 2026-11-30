@@ -16,6 +16,7 @@
     "IGUI_LWX_PanelLinked": "Sicherungskasten verbunden. Baue Schutzschalter ein, um die Geräte anzuschließen.",
     "IGUI_LWX_PanelUnlinked": "Sicherungskasten getrennt.",
     "IGUI_LWX_BoardEmpty": "Dieser Verteiler hat keinen Schutzschalter: Im Gebäude hat nichts Strom, bis du Schutzschalter einbaust und die Geräte daran anschließt.",
+    "IGUI_LWX_BoardOrphaned": "Der Verteiler hat seinen Wechselrichter verloren: %1 Schutzschalter und %2 Kabel sind darunter auf den Boden gefallen.",
     "IGUI_LWX_BreakerInstalled": "Schutzschalter eingebaut: %1 A, %2 V.",
     "IGUI_LWX_BreakerRemoved": "Schutzschalter ausgebaut.",
     "IGUI_LWX_BreakerRemovedPoints": "Schutzschalter ausgebaut. Geräte jetzt ohne Strom: %1. Schließe sie an einen anderen Schutzschalter an.",

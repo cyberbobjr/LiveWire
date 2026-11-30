@@ -16,6 +16,7 @@
     "IGUI_LWX_PanelLinked": "배전반이 연결되었습니다. 차단기를 설치해 기기를 배선하세요.",
     "IGUI_LWX_PanelUnlinked": "배전반 연결이 해제되었습니다.",
     "IGUI_LWX_BoardEmpty": "이 분전반에는 차단기가 없습니다. 차단기를 설치하고 가전을 배선할 때까지 건물 안에는 전기가 들어오지 않습니다.",
+    "IGUI_LWX_BoardOrphaned": "분전반이 인버터를 잃었습니다. 차단기 %1개와 전선 %2개가 분전반 아래 바닥에 떨어졌습니다.",
     "IGUI_LWX_BreakerInstalled": "차단기 설치됨: %1 A, %2 V.",
     "IGUI_LWX_BreakerRemoved": "차단기를 제거했습니다.",
     "IGUI_LWX_BreakerRemovedPoints": "차단기를 제거했습니다. 전기가 끊긴 가전: %1. 다른 차단기에 배선하세요.",

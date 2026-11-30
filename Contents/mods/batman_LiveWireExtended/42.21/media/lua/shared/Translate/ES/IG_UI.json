@@ -16,6 +16,7 @@
     "IGUI_LWX_PanelLinked": "Cuadro eléctrico conectado. Instala disyuntores para cablear los aparatos.",
     "IGUI_LWX_PanelUnlinked": "Cuadro eléctrico desconectado.",
     "IGUI_LWX_BoardEmpty": "Este cuadro no tiene ningún disyuntor: nada en el edificio tiene corriente hasta que instales disyuntores y conectes los aparatos a ellos.",
+    "IGUI_LWX_BoardOrphaned": "El cuadro eléctrico ha perdido su inversor: %1 disyuntores y %2 cables han caído al suelo, debajo del cuadro.",
     "IGUI_LWX_BreakerInstalled": "Disyuntor instalado: %1 A, %2 V.",
     "IGUI_LWX_BreakerRemoved": "Disyuntor quitado.",
     "IGUI_LWX_BreakerRemovedPoints": "Disyuntor quitado. Aparatos ahora sin corriente: %1. Conéctalos a otro disyuntor.",

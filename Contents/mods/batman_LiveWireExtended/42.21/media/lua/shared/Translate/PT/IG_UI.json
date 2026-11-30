@@ -16,6 +16,7 @@
     "IGUI_LWX_PanelLinked": "Quadro elétrico ligado. Instale disjuntores para cablar os aparelhos.",
     "IGUI_LWX_PanelUnlinked": "Quadro elétrico desligado.",
     "IGUI_LWX_BoardEmpty": "Este quadro não tem nenhum disjuntor: nada no edifício tem corrente até instalar disjuntores e ligar os aparelhos a eles.",
+    "IGUI_LWX_BoardOrphaned": "O quadro elétrico perdeu o seu inversor: %1 disjuntores e %2 fios caíram no chão, por baixo do quadro.",
     "IGUI_LWX_BreakerInstalled": "Disjuntor instalado: %1 A, %2 V.",
     "IGUI_LWX_BreakerRemoved": "Disjuntor removido.",
     "IGUI_LWX_BreakerRemovedPoints": "Disjuntor removido. Aparelhos agora sem corrente: %1. Ligue-os a outro disjuntor.",

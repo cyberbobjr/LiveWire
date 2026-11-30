@@ -16,6 +16,7 @@
     "IGUI_LWX_PanelLinked": "Sigorta panosu bağlandı. Cihazları kablolamak için sigorta takın.",
     "IGUI_LWX_PanelUnlinked": "Sigorta panosunun bağlantısı kesildi.",
     "IGUI_LWX_BoardEmpty": "Bu panoda hiç sigorta yok: sigorta takıp cihazları onlara kablolayana kadar binada hiçbir şeyde elektrik olmaz.",
+    "IGUI_LWX_BoardOrphaned": "Pano inverterini kaybetti: %1 sigorta ve %2 kablo panonun altında yere düştü.",
     "IGUI_LWX_BreakerInstalled": "Sigorta takıldı: %1 A, %2 V.",
     "IGUI_LWX_BreakerRemoved": "Sigorta çıkarıldı.",
     "IGUI_LWX_BreakerRemovedPoints": "Sigorta çıkarıldı. Artık elektriksiz kalan cihazlar: %1. Onları başka bir sigortaya kablolayın.",

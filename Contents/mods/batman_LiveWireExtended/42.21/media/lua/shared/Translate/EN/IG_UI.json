@@ -16,6 +16,7 @@
     "IGUI_LWX_PanelLinked": "Breaker board linked. Install breakers to wire the appliances.",
     "IGUI_LWX_PanelUnlinked": "Breaker board unlinked.",
     "IGUI_LWX_BoardEmpty": "This board has no breaker: nothing in the building gets power until you install breakers and wire the appliances to them.",
+    "IGUI_LWX_BoardOrphaned": "The breaker board lost its inverter: %1 breakers and %2 wires fell on the floor under it.",
     "IGUI_LWX_BreakerInstalled": "Breaker installed: %1 A, %2 V.",
     "IGUI_LWX_BreakerRemoved": "Breaker removed.",
     "IGUI_LWX_BreakerRemovedPoints": "Breaker removed. Appliances now without power: %1. Wire them to another breaker.",

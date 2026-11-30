@@ -25,6 +25,7 @@ local function info(name, detail) S.lines[#S.lines + 1] = "INFO " .. name .. " -
 -- ---------------------------------------------------------------- tasks
 -- { name, run = fn, wait = seconds after the character is idle, until_ = fn, timeout = seconds }
 local function task(t) S.tasks[#S.tasks + 1] = t end
+local inverterEnding
 -- Tasks inserted right after the running one, in order.
 local function nextTasks(list)
     for k = #list, 1, -1 do table.insert(S.tasks, S.i + 1, list[k]) end
@@ -275,6 +276,52 @@ local function itemName(fullType)
     return it and it:getDisplayName() or fullType
 end
 
+-- Items lying on the floor of square `sq`, counted by full type.
+local function onFloor(sq)
+    local out = {}
+    local list = sq:getWorldObjects()
+    for i = 0, list:size() - 1 do
+        local item = list:get(i):getItem()
+        if item then out[item:getFullType()] = (out[item:getFullType()] or 0) + 1 end
+    end
+    return out
+end
+
+-- params.case = "inverter": the inverter is picked up with the furniture action, the game
+-- runs until the mod forgets the board by itself (hourly), and what the board held must lie
+-- on the floor under it.
+inverterEnding = function()
+    task({ name = "pick the inverter up", timeout = 120, wait = 1, run = function()
+        inventory("before picking the inverter up")
+        luautils.walkAdj(S.player, S.asq, true)
+        ISTimedActionQueue.add(ISMoveablesAction:new(S.player, S.asq, "pickup", "batman_livewire_01_12", S.invObj, nil, nil, nil))
+    end })
+    task({ name = "inverter in the inventory", run = function()
+        rec(count("Base.Mov_LiveWire_Inverter") >= 1, "inverter picked up by the furniture action", count("Base.Mov_LiveWire_Inverter"))
+        rec(record() ~= nil, "the board is still remembered right after")
+        S.hour = getGameTime():getWorldAgeHours()
+        UIManager.getSpeedControls():SetCurrentGameSpeed(4)
+    end })
+    task({ name = "until the mod forgets the board", run = function() end, timeout = 400,
+        until_ = function() return record() == nil or getGameTime():getWorldAgeHours() - S.hour >= 1.3 end })
+    task({ name = "after the board was forgotten", wait = 2, run = function()
+        UIManager.getSpeedControls():SetCurrentGameSpeed(1)
+        info("game time elapsed", string.format("%.2f h", getGameTime():getWorldAgeHours() - S.hour))
+        rec(record() == nil, "the board was forgotten by the hourly check")
+        local floor = onFloor(S.bsq)
+        info("on the floor under the board", "15A=" .. tostring(floor["LiveWire.Breaker15"] or 0) .. " 20A="
+            .. tostring(floor["LiveWire.Breaker20"] or 0) .. " 30A=" .. tostring(floor["LiveWire.Breaker30"] or 0)
+            .. " wire=" .. tostring(floor["Base.ElectricWire"] or 0))
+        rec((floor["LiveWire.Breaker15"] or 0) == 2, "my two 15 A breakers lie on the floor under the board", floor["LiveWire.Breaker15"])
+        rec((floor["Base.ElectricWire"] or 0) > 0, "the wire lies on the floor under the board", floor["Base.ElectricWire"])
+        rec(S.lastNote == "IGUI_LWX_BoardOrphaned", "the player nearby is told", S.lastNote)
+        local drained = X.Data.table().drainedHouses
+        info("house marked drained", tostring(drained and drained[X.Buildings.key(S.house)]))
+        inventory("inventory (nothing given to the player)")
+        rec(getLuaDebuggerErrorCount() == S.errors, "no Lua error", getLuaDebuggerErrorCount() - S.errors)
+    end })
+end
+
 -- ---------------------------------------------------------------- the session
 local function plan()
     task({ name = "travel", run = function() end, wait = 3, timeout = 60,
@@ -380,6 +427,12 @@ local function plan()
     task({ name = "lights on my breakers", wait = 3, run = function()
         local on, dead = lights("lights on my 15 A breakers, switched on by the menu")
         rec(on == S.baseOn and dead == 0, "the same rooms lit on the 15 A breakers", on .. "/" .. S.baseOn .. ", " .. dead .. " cut")
+        if S.case == "inverter" then
+            -- the other ending: the player picks the inverter up instead of unlinking the board
+            for k = #S.tasks, S.i + 1, -1 do table.remove(S.tasks, k) end
+            inverterEnding()
+            return
+        end
         S.hour = getGameTime():getWorldAgeHours()
         UIManager.getSpeedControls():SetCurrentGameSpeed(4)
     end })
@@ -432,6 +485,7 @@ end
 
 function H.start(ctx)
     S.player, S.ctx = getPlayer(), ctx
+    S.case = ctx.params and ctx.params.case
     S.errors = getLuaDebuggerErrorCount()
     local p = S.player
     rec(X ~= nil and X.Data and X.Data.registered == true, "sub-mod loaded and provider registered")

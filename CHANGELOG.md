@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.4 — 2026-11-30
+
+### Fixes
+
+- **LiveWire Extended, inverter picked up, moved or coupled:** a breaker board linked to that inverter lost all its breakers, its twilight switches and its wire within the hour, without a word. They are now left on the floor under the board, with a message for the players nearby. A house board emptied this way is not prewired again.
+
 ## 2.3.3 — 2026-11-30
 
 Thanks to StilesWang for reporting this on the Workshop page!
