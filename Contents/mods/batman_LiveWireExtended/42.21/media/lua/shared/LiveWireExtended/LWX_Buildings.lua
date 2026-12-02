@@ -33,6 +33,7 @@ local function eachRoomSquare(def, z, fn)
     end
     return false
 end
+B.bounds, B.eachRoomSquare = bounds, eachRoomSquare
 
 -- A vanilla basement is a map building of its own: the engine never merges it into the
 -- house over it (Basements.getBuildingToMergeWith gives up on a building reaching under the

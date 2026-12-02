@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.5 — 2026-12-02
+
+Thanks to DarkDragon for reporting this on Discord!
+
+### Fixes
+
+- **LiveWire Extended, basement dug under a house you built (Basement Building):** a breaker board placed in the basement only served the basement, so the rooms upstairs got no current even with their switches wired to a breaker. The house you built and the basement dug under it are now one place: a board in either one serves both. A board already linked in such a basement must be unlinked and linked again once.
+
 ## 2.3.4 — 2026-11-30
 
 ### Fixes
